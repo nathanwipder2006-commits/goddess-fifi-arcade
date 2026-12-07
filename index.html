@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goddess Fifi's Casino ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100910;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:30px 15px;background:linear-gradient(135deg,#240b20,#090609);border-bottom:1px solid #d34b9b}
+.crown{font-size:35px}
+h1{color:#ff79c9;font-family:Georgia,serif;font-size:32px;margin:8px}
+.sub{color:#e8b6d6;letter-spacing:3px;font-size:11px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#1b101b;position:sticky;top:0;z-index:2}
+button{border:1px solid #b94b91;background:#32152d;color:white;padding:11px 15px;border-radius:12px;cursor:pointer}
+button:hover{background:#a82d78}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:linear-gradient(145deg,#291526,#160e18);border:1px solid #71375e;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 5px 25px #0006}
+h2{color:#ff8dce;font-family:Georgia,serif}
+.balance{font-size:27px;color:#ffd47d;font-weight:bold}
+input{width:100%;padding:13px;border-radius:10px;border:1px solid #b94b91;background:#100910;color:white;margin:8px 0}
+.hidden{display:none!important}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;justify-items:center;padding:18px 0}
+.peg{width:9px;height:9px;background:#ffb5df;border-radius:50%;box-shadow:0 0 8px #ff69bd}
+.slot{background:#5b244a;padding:9px 2px;border-radius:7px;text-align:center;font-size:11px;width:100%}
+.result{font-size:22px;text-align:center;color:#ffd47d;margin:15px}
+footer{text-align:center;color:#aa8b9f;padding:25px;font-size:12px}
+a{color:#ff9bd5}
+</style>
+</head>
+<body>
+<header>
+<div class="crown">👑 💎 👑</div>
+<h1>Goddess Fifi's Casino</h1>
+<div class="sub">FALL FOR FIFI ♡ @FALLFORFIFI</div>
+<p style="color:#f4c4df">Welcome to Fifi's exclusive little world</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('drop')">Coin Drop</button>
+<button onclick="show('roulette')">Roulette</button>
+<button onclick="show('gifts')">Gifts</button>
+<button onclick="show('profile')">My Account</button>
+<button onclick="show('admin')">Admin</button>
+</nav>
+
+<main>
+<section id="home">
+<div class="card">
+<h2>Welcome, gorgeous ♡</h2>
+<p>Enter the world of Goddess Fifi.</p>
+<div class="balance">💰 <span id="coins">100</span> coins</div>
+<p style="color:#d9a9c7">Your starting balance awaits.</p>
+<button onclick="show('drop')">Play Coin Drop ♡</button>
+<button onclick="show('roulette')">Play Roulette</button>
+</div>
+<div class="card">
+<h2>✨ The Arcade</h2>
+<p>💗 Coin Drop — Drop your coins and see where they land.</p>
+<p>🎰 Roulette — Try your luck on the wheel.</p>
+<p>🎁 Gifts — Keep track of your gifts.</p>
+</div>
+</section>
+
+<section id="drop" class="hidden">
+<div class="card">
+<h2>💎 Coin Drop</h2>
+<p>Drop a coin through the sparkling board!</p>
+<div id="board"></div>
+<div class="result" id="dropResult">Ready to play? ♡</div>
+<button onclick="dropCoin(1)">Drop 1 coin</button>
+<button onclick="dropCoin(5)">Drop 5 coins</button>
+</div>
+</section>
+
+<section id="roulette" class="hidden">
+<div class="card">
+<h2>🎰 Fifi's Roulette</h2>
+<p>Choose a colour and try your luck.</p>
+<div style="font-size:55px;text-align:center">🎡</div>
+<div style="display:flex;gap:10px">
+<button style="flex:1;background:#a52649" onclick="spin('Red')">Red</button>
+<button style="flex:1;background:#222" onclick="spin('Black')">Black</button>
+</div>
+<div class="result" id="rouletteResult">Place your play ♡</div>
+<p>Correct guess: +10 coins. Wrong guess: -2 coins.</p>
+</div>
+</section>
+
+<section id="gifts" class="hidden">
+<div class="card">
+<h2>🎁 Gift History</h2>
+<p>Your gift activity appears here.</p>
+<ul id="giftList"><li>No gifts yet ♡</li></ul>
+</div>
+</section>
+
+<section id="profile" class="hidden">
+<div class="card">
+<h2>💗 My Account</h2>
+<p>Choose your player name:</p>
+<input id="playerName" placeholder="Your name">
+<button onclick="saveName()">Save name</button>
+<p>Player code:</p>
+<div class="balance" id="playerCode">FIFI-0001</div>
+<p>Your balance: <span id="profileCoins">100</span> coins</p>
+</div>
+</section>
+
+<section id="admin" class="hidden">
+<div class="card">
+<h2>👑 Admin demo</h2>
+<p>This is a local preview only, not a secure admin login.</p>
+<input id="giftName" placeholder="Gift description">
+<button onclick="addGift()">Add gift to history</button>
+<p>Local demo controls. Real admin security will be added with the database.</p>
+</div>
+</section>
+</main>
+
+<footer>
+Made with ♡ for Goddess Fifi<br>
+All coins are fictional and have no cash value.
+</footer>
+
+<script>
+let coins=Number(localStorage.getItem('fifiCoins')||100);
+let gifts=JSON.parse(localStorage.getItem('fifiGifts')||'[]');
+let code=localStorage.getItem('fifiCode')||'FIFI-'+Math.floor(1000+Math.random()*9000);
+let name=localStorage.getItem('fifiName')||'Gorgeous';
+
+function update(){
+document.getElementById('coins').textContent=coins;
+document.getElementById('profileCoins').textContent=coins;
+document.getElementById('playerCode').textContent=code;
+document.getElementById('playerName').value=name;
+localStorage.setItem('fifiCoins',coins);
+localStorage.setItem('fifiCode',code);
+}
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+function makeBoard(){
+let b=document.getElementById('board');
+for(let r=0;r<5;r++){
+for(let c=0;c<7;c++){
+let p=document.createElement('div');
+p.className='peg';b.appendChild(p);
+}}
+for(let i=0;i<7;i++){
+let s=document.createElement('div');
+s.className='slot';s.textContent=[2,3,5,10,5,3,2][i]+'x';
+b.appendChild(s);
+}}
+function dropCoin(cost){
+if(coins<cost){alert('Not enough coins!');return;}
+coins-=cost;
+let result=[2,3,5,10,5,3,2][Math.floor(Math.random()*7)];
+let win=cost*result;
+coins+=win;
+document.getElementById('dropResult').textContent='✨ You landed on '+result+'x! Won '+win+' coins!';
+update();
+}
+function spin(choice){
+let outcome=Math.random()<0.5?'Red':'Black';
+if(coins<2){alert('You need at least 2 coins!');return;}
+if(choice===outcome){
+coins+=10;
+document.getElementById('rouletteResult').textContent='💗 '+outcome+'! You won 10 coins!';
+}else{
+coins-=2;
+document.getElementById('rouletteResult').textContent='✨ It landed on '+outcome+'. Try again!';
+}
+update();
+}
+function saveName(){
+name=document.getElementById('playerName').value||'Gorgeous';
+localStorage.setItem('fifiName',name);
+alert('Your name has been saved ♡');
+}
+function addGift(){
+let g=document.getElementById('giftName').value;
+if(!g)return;
+gifts.push(g);
+localStorage.setItem('fifiGifts',JSON.stringify(gifts));
+renderGifts();
+document.getElementById('giftName').value='';
+alert('Gift added ♡');
+}
+function renderGifts(){
+document.getElementById('giftList').innerHTML=gifts.length?gifts.map(g=>'<li>'+escapeHTML(g)+'</li>').join(''):'<li>No gifts yet ♡</li>';
+}
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+makeBoard();
+renderGifts();
+update();
+</script>
+</body>
+</html>
